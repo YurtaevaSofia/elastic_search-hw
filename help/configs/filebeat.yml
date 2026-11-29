@@ -1,0 +1,17 @@
+filebeat.inputs:
+  - type: container
+    stream: stdout
+    paths:
+      - '/var/lib/docker/containers/*/*-json.log'
+    include_lines: ['^\{"service":"elk-homework-pinger",']
+
+processors:
+  - decode_json_fields:
+      fields: ["message"]
+      target: "demo"
+      add_error_key: true
+
+output.logstash:
+  hosts: ["logstash:5046"]
+
+logging.metrics.enabled: false
